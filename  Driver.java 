@@ -1,0 +1,177 @@
+import java.util.ArrayList;
+
+abstract class Person {
+    protected String name;
+    protected String nationality;
+
+    public Person(String name, String nationality) {
+        this.name = name;
+        this.nationality = nationality;
+    }
+
+    public abstract void displayInfo();
+}
+
+class Tourist extends Person {
+    private String touristID;
+    private ArrayList<String> bookedTours;
+
+    public Tourist(String name, String nationality, String touristID) {
+        super(name, nationality);
+        this.touristID = touristID;
+        this.bookedTours = new ArrayList<>();
+    }
+
+    public void addBookedTour(String tourID) {
+        bookedTours.add(tourID);
+    }
+
+    @Override
+    public void displayInfo() {
+        System.out.println("Tourist: " + name + ", Nationality: " + nationality + ", ID: " + touristID);
+        System.out.println("Booked Tours: " + bookedTours);
+    }
+}
+
+class TourGuide extends Person {
+    private String guideID;
+    private String language;
+
+    public TourGuide(String name, String nationality, String guideID, String language) {
+        super(name, nationality);
+        this.guideID = guideID;
+        this.language = language;
+    }
+
+    @Override
+    public void displayInfo() {
+        System.out.println("Tour Guide: " + name + ", Nationality: " + nationality + ", Guide ID: " + guideID + ", Language: " + language);
+    }
+}
+
+class TourDetails {
+    private String description;
+    private int duration;
+    private double price;
+
+    public TourDetails(String description, int duration, double price) {
+        this.description = description;
+        this.duration = duration;
+        this.price = price;
+    }
+
+    public void showDetails() {
+        System.out.println("Description: " + description + ", Duration: " + duration + " hours, Price: " + price + " SAR");
+    }
+}
+
+class Tour {
+    private String tourID;
+    private String location;
+    private String date;
+    private String time;
+    private int maxCapacity;
+    private TourDetails details;
+
+    public Tour(String tourID, String location, String date, String time, int maxCapacity, TourDetails details) {
+        this.tourID = tourID;
+        this.location = location;
+        this.date = date;
+        this.time = time;
+        this.maxCapacity = maxCapacity;
+        this.details = details;
+    }
+
+    public String getTourID() {
+        return tourID;
+    }
+
+    public void printTourInfo() {
+        System.out.println("Tour ID: " + tourID + ", Location: " + location + ", Date: " + date + ", Time: " + time + ", Max Capacity: " + maxCapacity);
+        details.showDetails();
+    }
+}
+
+class Booking {
+    private Tourist tourist;
+    private Tour tour;
+    private String bookingNumber;
+
+    public Booking(Tourist tourist, Tour tour, String bookingNumber) {
+        this.tourist = tourist;
+        this.tour = tour;
+        this.bookingNumber = bookingNumber;
+        tourist.addBookedTour(tour.getTourID());
+    }
+
+    public void printBooking() {
+        System.out.println("Booking #: " + bookingNumber);
+        tourist.displayInfo();
+        tour.printTourInfo();
+    }
+}
+
+class SmartTicketSystem {
+    private String eventName;
+    private String visitorType;
+    private String ticketID;
+    private String qrCode;
+    private boolean isUsed;
+
+    public SmartTicketSystem(String event, String type, String id) {
+        this.eventName = event;
+        this.visitorType = type;
+        this.ticketID = id;
+        this.isUsed = false;
+        this.qrCode = "QR-" + ticketID;
+    }
+
+    public void displayTicket() {
+        System.out.println("===== Ticket Info =====");
+        System.out.println("Event: " + eventName);
+        System.out.println("Visitor Type: " + visitorType);
+        System.out.println("Ticket ID: " + ticketID);
+        System.out.println("QR Code: " + qrCode);
+        System.out.println("Used: " + (isUsed ? "Yes" : "No"));
+        System.out.println("=======================");
+    }
+
+    public void scanAtGate(String scannedQR) {
+        System.out.println("\nScanning ticket...");
+        if (scannedQR.equals(qrCode) && !isUsed) {
+            System.out.println("Access Granted. Welcome to " + eventName + "!");
+            isUsed = true;
+        } else if (isUsed) {
+            System.out.println("Access Denied. Ticket already used.");
+        } else {
+            System.out.println("Access Denied. Invalid QR Code.");
+        }
+    }
+}
+
+public class Driver {
+    public static void main(String[] args) {
+        System.out.println("Welcome to Rihla Smart Tourism Platform 🌟");
+
+        Tourist tourist1 = new Tourist("Asma", "Saudi", "T1001");
+        TourGuide guide1 = new TourGuide("Sara", "Saudi", "G2001", "Arabic");
+
+        TourDetails details1 = new TourDetails("Taif City Tour", 3, 120.5);
+        Tour tour1 = new Tour("T01", "Taif", "2025-12-01", "10:00", 25, details1);
+
+        Booking booking1 = new Booking(tourist1, tour1, "B0001");
+
+        Person p1 = tourist1;
+        Person p2 = guide1;
+        p1.displayInfo();
+        p2.displayInfo();
+
+        booking1.printBooking();
+
+        SmartTicketSystem ticket1 = new SmartTicketSystem("Jeddah Season", "VIP", "A123");
+        ticket1.displayTicket();
+        ticket1.scanAtGate("QR-A123");
+        ticket1.scanAtGate("QR-A123");
+        ticket1.scanAtGate("QR-XYZ");
+    }
+}
